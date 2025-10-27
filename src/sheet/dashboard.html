@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      margin: 0;
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      color: #1a73e8;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+    .card .value {
+      font-size: 32px;
+      font-weight: bold;
+      color: #333;
+    }
+    .card .label {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .status.healthy {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .status.unhealthy {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      opacity: 0.8;
+    }
+    .actions {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h2>📊 Schedule Automation Dashboard</h2>
+  
+  <div class="dashboard" id="dashboard">
+    <div class="card">
+      <h3>Total Events</h3>
+      <div class="value" id="totalEvents">-</div>
+      <div class="label">All events</div>
+    </div>
+    
+    <div class="card">
+      <h3>Pending</h3>
+      <div class="value" id="pendingEvents">-</div>
+      <div class="label">Awaiting sync</div>
+    </div>
+    
+    <div class="card">
+      <h3>Synced</h3>
+      <div class="value" id="syncedEvents">-</div>
+      <div class="label">In calendar</div>
+    </div>
+    
+    <div class="card">
+      <h3>Errors</h3>
+      <div class="value" id="errorEvents">-</div>
+      <div class="label">Needs attention</div>
+    </div>
+  </div>
+  
+  <div id="healthStatus"></div>
+  
+  <div class="actions">
+    <button onclick="runSync()">🔄 Run Sync Now</button>
+    <button onclick="refresh()">🔄 Refresh Status</button>
+    <button onclick="google.script.host.close()">Close</button>
+  </div>
+
+  <script>
+    window.onload = function() {
+      refresh();
+    };
+
+    function refresh() {
+      updateStatusSummary();
+      updateHealthCheck();
+    }
+
+    function updateStatusSummary() {
+      google.script.run
+        .withSuccessHandler(function(summary) {
+          document.getElementById('totalEvents').textContent = summary.total;
+          document.getElementById('pendingEvents').textContent = summary.pending;
+          document.getElementById('syncedEvents').textContent = summary.synced;
+          document.getElementById('errorEvents').textContent = summary.error;
+        })
+        .withFailureHandler(function(error) {
+          console.error('Error getting status: ' + error.message);
+        })
+        .getStatusSummary();
+    }
+
+    function updateHealthCheck() {
+      google.script.run
+        .withSuccessHandler(function(health) {
+          var healthDiv = document.getElementById('healthStatus');
+          if (health.healthy) {
+            healthDiv.innerHTML = '<div class="status healthy">✅ System is healthy</div>';
+          } else {
+            healthDiv.innerHTML = '<div class="status unhealthy">⚠️ Issues detected - check logs</div>';
+          }
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('healthStatus').innerHTML = 
+            '<div class="status unhealthy">❌ Error checking health</div>';
+        })
+        .runHealthCheck();
+    }
+
+    function runSync() {
+      if (confirm('This will sync all pending events. Continue?')) {
+        google.script.run
+          .withSuccessHandler(function(result) {
+            alert('Sync complete!\n\nProcessed: ' + result.processed + 
+                  '\nSuccessful: ' + result.successful + 
+                  '\nFailed: ' + result.failed);
+            refresh();
+          })
+          .withFailureHandler(function(error) {
+            alert('Error: ' + error.message);
+          })
+          .runSyncMenu();
+      }
+    }
+  </script>
+</body>
+</html>
+

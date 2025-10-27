@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #333;
+    }
+    input[type="text"], input[type="email"], input[type="url"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .section {
+      background-color: #f8f9fa;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+    }
+    .section h3 {
+      margin-top: 0;
+      color: #1a73e8;
+    }
+    .info {
+      background-color: #e8f0fe;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .warning {
+      color: #ea8600;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+    button {
+      padding: 12px 24px;
+      margin-right: 10px;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    button.primary {
+      background-color: #1a73e8;
+      color: white;
+    }
+    button.secondary {
+      background-color: #f1f1f1;
+      color: #333;
+    }
+    button:hover {
+      opacity: 0.8;
+    }
+    .button-container {
+      text-align: right;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h2>⚙️ Configure Settings</h2>
+  
+  <div class="info">
+    These settings are stored in Apps Script Script Properties. They control how the automation system works.
+  </div>
+
+  <div class="section">
+    <h3>WhatsApp Configuration</h3>
+    <div class="form-group">
+      <label for="whatsappApiUrl">WhatsApp API URL:</label>
+      <input type="url" id="whatsappApiUrl" placeholder="https://api.provider.com/send">
+      <div class="warning">Required for sending WhatsApp notifications</div>
+    </div>
+    <div class="form-group">
+      <label for="whatsappToken">WhatsApp Token:</label>
+      <input type="text" id="whatsappToken" placeholder="your-api-token-here">
+      <div class="warning">API authentication token</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Calendar Configuration</h3>
+    <div class="form-group">
+      <label for="defaultCalendarId">Default Calendar ID:</label>
+      <input type="text" id="defaultCalendarId" placeholder="calendar@group.calendar.google.com">
+      <div class="warning">Used when no calendar is specified</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>System Configuration</h3>
+    <div class="form-group">
+      <label for="adminEmail">Admin Email:</label>
+      <input type="email" id="adminEmail" placeholder="admin@example.com">
+      <div class="warning">For error notifications</div>
+    </div>
+    <div class="form-group">
+      <label for="environment">Environment:</label>
+      <input type="text" id="environment" value="production">
+      <div class="warning">production or development</div>
+    </div>
+  </div>
+
+  <div class="button-container">
+    <button class="secondary" onclick="google.script.host.close()">Cancel</button>
+    <button class="primary" onclick="loadSettings()">Load Current</button>
+    <button class="primary" onclick="saveSettings()">Save Settings</button>
+  </div>
+
+  <script>
+    window.onload = function() {
+      loadSettings();
+    };
+
+    function loadSettings() {
+      google.script.run
+        .withSuccessHandler(function(settings) {
+          document.getElementById('whatsappApiUrl').value = settings.WHATSAPP_API_URL || '';
+          document.getElementById('whatsappToken').value = settings.WHATSAPP_TOKEN || '';
+          document.getElementById('defaultCalendarId').value = settings.DEFAULT_CALENDAR_ID || '';
+          document.getElementById('adminEmail').value = settings.ADMIN_EMAIL || '';
+          document.getElementById('environment').value = settings.ENVIRONMENT || 'production';
+        })
+        .withFailureHandler(function(error) {
+          alert('Error loading settings: ' + error.message);
+        })
+        .getCurrentSettings();
+    }
+
+    function saveSettings() {
+      var settings = {
+        WHATSAPP_API_URL: document.getElementById('whatsappApiUrl').value,
+        WHATSAPP_TOKEN: document.getElementById('whatsappToken').value,
+        DEFAULT_CALENDAR_ID: document.getElementById('defaultCalendarId').value,
+        ADMIN_EMAIL: document.getElementById('adminEmail').value,
+        ENVIRONMENT: document.getElementById('environment').value
+      };
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            alert('Settings saved successfully!');
+            google.script.host.close();
+          } else {
+            alert('Error saving settings: ' + result.message);
+          }
+        })
+        .withFailureHandler(function(error) {
+          alert('Error: ' + error.message);
+        })
+        .saveSettings(settings);
+    }
+  </script>
+</body>
+</html>
+

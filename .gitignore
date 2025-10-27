@@ -1,0 +1,19 @@
+# .clasp files - Google Apps Script CLI
+.clasp.json
+.clasp.*.json
+
+# Compiled output
+/**/dist/
+/**/.clasp/
+
+# Dependencies
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
